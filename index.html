@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Words Unspoken</title>
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+  }
+
+  body {
+    height: 100vh;
+    background: radial-gradient(circle at top, #120015, #000);
+    overflow: hidden;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .container {
+    z-index: 2;
+    text-align: center;
+    max-width: 90%;
+  }
+
+  h1 {
+    font-size: 2.2rem;
+    margin-bottom: 20px;
+  }
+
+  p {
+    font-size: 1rem;
+    opacity: 0;
+    margin-bottom: 15px;
+    transition: opacity 1.2s ease;
+  }
+
+  .visible {
+    opacity: 0.85;
+  }
+
+  .buttons {
+    margin-top: 30px;
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+
+  button {
+    padding: 12px 30px;
+    border-radius: 30px;
+    font-size: 1rem;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s ease;
+  }
+
+  .yes {
+    background: #ff2d75;
+    color: #fff;
+  }
+
+  .yes:hover {
+    transform: scale(1.1);
+  }
+
+  .no {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    position: relative;
+  }
+
+  .signature {
+    margin-top: 40px;
+    font-size: 0.9rem;
+    opacity: 0.6;
+  }
+
+  /* Floating hearts */
+  .heart {
+    position: absolute;
+    bottom: -20px;
+    font-size: 18px;
+    animation: floatUp linear infinite, colorShift 6s ease-in-out infinite;
+    opacity: 0.6;
+  }
+
+  @keyframes floatUp {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-110vh);
+    }
+  }
+
+  @keyframes colorShift {
+    0% { color: #ffffff; }
+    50% { color: #000000; }
+    100% { color: #ffffff; }
+  }
+</style>
+</head>
+
+<body>
+
+<audio id="music" src="song.mp3" loop></audio>
+
+<div class="container" id="card">
+  <h1>Hey Faith.</h1>
+
+  <p id="line1">I don’t know how to say this simply.</p>
+  <p id="line2">So I let time do the talking.</p>
+  <p id="line3">And silence carry the meaning.</p>
+
+  <p id="line4"><strong>Would you be my Valentine?</strong></p>
+
+  <div class="buttons" id="buttons">
+    <button class="yes" onclick="yesClicked()">Yes</button>
+    <button class="no" onmouseover="moveNo(this)">No</button>
+  </div>
+
+  <div class="signature">— Sho</div>
+</div>
+
+<script>
+  const music = document.getElementById("music");
+  let musicStarted = false;
+
+  // Fade-in music
+  function startMusic() {
+    if (musicStarted) return;
+    music.volume = 0;
+    music.play().catch(() => {});
+    musicStarted = true;
+
+    let vol = 0;
+    const fade = setInterval(() => {
+      if (vol < 0.5) {
+        vol += 0.01;
+        music.volume = vol;
+      } else {
+        clearInterval(fade);
+      }
+    }, 100);
+
+    document.removeEventListener("click", startMusic);
+  }
+
+  document.addEventListener("click", startMusic);
+
+  // Line-by-line reveal
+  const lines = ["line1", "line2", "line3", "line4"];
+  lines.forEach((id, index) => {
+    setTimeout(() => {
+      document.getElementById(id).classList.add("visible");
+      if (id === "line4") {
+        document.getElementById("buttons").style.opacity = 1;
+      }
+    }, (index + 1) * 1800);
+  });
+
+  // Floating hearts
+  function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerText = "❤";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (Math.random() * 4 + 5) + "s";
+    heart.style.fontSize = (Math.random() * 16 + 10) + "px";
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 9000);
+  }
+
+  setInterval(createHeart, 500);
+
+  // YES
+  function yesClicked() {
+    document.getElementById("card").innerHTML = `
+      <h1>After Midnight.</h1>
+      <p class="visible">
+        I’m glad it was you.<br>
+        I always hoped it would be.
+      </p>
+      <div class="signature">— Sho 🖤</div>
+    `;
+  }
+
+  // NO dodge
+  function moveNo(btn) {
+    btn.style.position = "absolute";
+    btn.style.left = Math.random() * 80 + "%";
+    btn.style.top = Math.random() * 80 + "%";
+  }
+</script>
+
+</body>
+</html>
